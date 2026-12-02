@@ -1,0 +1,45 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{url}
+\usepackage{cite}
+
+\graphicspath{{../resultats/figures/}}
+
+\begin{document}
+
+\renewcommand{\IEEEkeywordsname}{Mots-clés}
+\renewcommand{\tablename}{Tableau}
+
+\title{Détection précoce du feu et de la fumée par détecteurs d'objets à une étape : calibration du seuil d'alerte et analyse des fausses alertes sur D-Fire}
+
+\author{\IEEEauthorblockN{Makrem Ben Zekri, Mohamed Amine Ben Saad, Mohamed Ali Alouani, Abderrahmen Elloumi}
+\IEEEauthorblockA{Université de Tunis El Manar - Faculté des Sciences de Tunis}}
+
+\maketitle
+
+\begin{abstract}
+\input{sections/resume}
+\end{abstract}
+
+\begin{IEEEkeywords}
+détection d'incendie, détection de fumée, détection d'objets, apprentissage profond, fausses alertes, vision par ordinateur
+\end{IEEEkeywords}
+
+\input{sections/introduction}
+\input{sections/etat-art}
+\input{sections/donnees}
+\input{sections/methodologie}
+\input{sections/resultats}
+\input{sections/conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

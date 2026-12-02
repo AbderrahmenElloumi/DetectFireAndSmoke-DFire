@@ -1,0 +1,82 @@
+\section{Méthodologie}
+\label{sec:methodologie}
+
+La méthode suit quatre étapes : prétraitement, modèle, entraînement et évaluation. Le \tablename~\ref{tab:parametres} réunit les paramètres communs à toutes les expériences. Le code, les listes du découpage et les fichiers de résultats sont publiés dans un dépôt public : \url{https://github.com/AbderrahmenElloumi/DetectFireAndSmoke-DFire}.
+
+\begin{table}[t]
+\caption{Paramètres communs aux 12 exécutions}
+\label{tab:parametres}
+\centering
+\begin{tabularx}{\columnwidth}{@{}Xl@{}}
+\toprule
+Paramètre & Valeur \\
+\midrule
+Modèles & YOLOv8 et YOLO11, tailles n et s \\
+Poids initiaux & préentraînés sur COCO \\
+Graines & 0, 1 et 2 \\
+Époques & 30 \\
+Taille d'entrée & 640 pixels \\
+Taille de lot & 16 \\
+Optimiseur (choix automatique) & MuSGD \\
+Taux d'apprentissage initial & 0,01 \\
+Époques d'échauffement & 3 \\
+Mosaïque désactivée sur les dernières & 10 époques \\
+Précision mixte & activée \\
+Mode déterministe & activé \\
+Autres hyperparamètres et augmentations & par défaut \\
+Confiance minimale des boîtes exportées & 0,001 \\
+IoU de la suppression des non-maxima & 0,7 \\
+IoU minimal d'une détection correcte & 0,5 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Prétraitement}
+
+Les images gardent leur résolution d'origine sur le disque. Ultralytics les ramène à 640 pixels sur le plus grand côté, en conservant les proportions, puis complète les bords par des bandes uniformes. Les augmentations d'entraînement sont celles d'Ultralytics par défaut, dont la mosaïque de quatre images, désactivée sur les 10 dernières époques. Aucun filtrage du bruit n'est appliqué.
+
+Les étiquettes sont lues sans modification. Huit boîtes de fumée de l'ensemble de test officiel débordent légèrement du cadre (largeur ou hauteur jusqu'à 1,056 en coordonnées normalisées). Notre lecteur d'étiquettes les accepte jusqu'à 1,1. Ultralytics, lui, rejette les étiquettes au-delà de 1,01 et écarte donc quatre images de test de son propre calcul du mAP. De plus, quelques boîtes ont une largeur ou une hauteur nulle, dont 4 dans l'ensemble de test officiel. Nous les gardons : aucune détection ne peut les retrouver, et elles comptent comme manquées.
+
+\subsection{Modèle}
+
+Nous comparons deux générations de détecteurs à une étape d'Ultralytics : YOLOv8~\cite{jocher2023yolov8} et YOLO11~\cite{jocher2024yolo11}, chacune en taille n (nano) et s (petite). YOLO11 est la génération suivante de la même bibliothèque, avec une architecture modifiée. Comptés sur nos poids entraînés, YOLOv8n a 3,1 millions de paramètres, YOLOv8s 11,1 millions, YOLO11n 2,6 millions et YOLO11s 9,4 millions. Les quatre modèles partent des poids préentraînés sur COCO~\cite{lin2014coco} et sont réglés sur les deux classes de D-Fire. YOLOv8n avec les réglages par défaut sert de ligne de base. Les quatre configurations partagent le même code ; seul le nom des poids initiaux change.
+
+\subsection{Entraînement}
+
+Chaque modèle est entraîné avec trois graines (0, 1 et 2), soit 12 exécutions. Chaque exécution dure 30 époques, en mode déterministe, avec les hyperparamètres du \tablename~\ref{tab:parametres}. Ultralytics choisit l'optimiseur selon le nombre d'itérations ; au-delà de 10~000 itérations, ce qui est notre cas, il prend MuSGD avec un taux d'apprentissage de 0,01. Nous gardons les poids de l'époque au meilleur mAP@0,5:0,95 de validation, critère par défaut d'Ultralytics.
+
+Les modèles s ont été entraînés sur une carte NVIDIA Tesla T4 (plateforme Kaggle, Python 3.13.16), les modèles n sur une carte NVIDIA GeForce RTX 4050 Laptop (Python 3.12.16). Les deux environnements utilisent les mêmes versions : PyTorch 2.14.1+cu126 et Ultralytics 8.4.220. Les versions de toutes les bibliothèques sont figées dans un fichier de verrouillage du gestionnaire de paquets uv, publié avec le code. Le mode déterministe et la graine fixent les tirages aléatoires. Le matériel, lui, diffère selon la taille : un écart entre tailles n et s peut donc venir en petite partie du matériel, et pas seulement de l'architecture, de la taille et de la graine. Le \tablename~\ref{tab:experiences} donne ce qui distingue chaque expérience ; tout le reste suit le \tablename~\ref{tab:parametres}.
+
+\begin{table}[t]
+\caption{Paramètres propres à chaque expérience (3 exécutions par ligne)}
+\label{tab:experiences}
+\centering
+\begin{tabular}{@{}lccl@{}}
+\toprule
+Modèle & Paramètres & Graines & Carte d'entraînement \\
+\midrule
+YOLOv8n & 3,1~M & 0, 1, 2 & RTX 4050 Laptop \\
+YOLOv8s & 11,1~M & 0, 1, 2 & Tesla T4 \\
+YOLO11n & 2,6~M & 0, 1, 2 & RTX 4050 Laptop \\
+YOLO11s & 9,4~M & 0, 1, 2 & Tesla T4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Évaluation}
+
+Après l'entraînement, chaque modèle prédit les boîtes de la validation et de l'ensemble de test officiel. Nous gardons toutes les boîtes jusqu'à une confiance de 0,001, après suppression des non-maxima (NMS) à un IoU (intersection sur union) de 0,7. Toutes les mesures se calculent ensuite à partir de ces prédictions, pour n'importe quel seuil de confiance, sans relancer le réseau. Une détection compte si sa confiance est supérieure ou égale au seuil. Le code de mesure est couvert par des tests automatiques sur des cas dont la réponse est connue.
+
+\emph{Mesures par boîte.} La précision moyenne mAP@0,5 et sa moyenne sur les seuils d'IoU de 0,5 à 0,95 (mAP@0,5:0,95), par classe, viennent de la validation d'Ultralytics. À un seuil de confiance donné, nous calculons aussi la précision, le rappel et le score F1 par classe. Les détections d'une image sont prises de la plus sûre à la moins sûre. Chacune s'apparie à la boîte annotée libre de même classe qui a le plus grand IoU, si cet IoU vaut au moins 0,5.
+
+\emph{Mesures d'alerte par image.} Un système d'alerte décide image par image. Une image déclenche l'alerte dès qu'une détection, de feu ou de fumée, atteint le seuil de confiance ; nous appelons ce seuil le seuil d'alerte. La position et la classe de la détection ne comptent pas dans cette règle. Le rappel par image est la part des images avec feu ou fumée qui déclenchent l'alerte. Le taux de fausses alertes est la part des images négatives qui la déclenchent.
+
+\emph{Calibration du seuil d'alerte.} Le seuil par défaut d'Ultralytics, 0,25, n'est pas choisi pour un usage d'alerte. Pour chaque exécution, nous cherchons sur la validation le seuil le plus haut dont le rappel par image atteint 90~\%. Ce seuil calibré est appliqué tel quel à l'ensemble de test officiel et comparé au seuil 0,25. La cible de 90~\% privilégie le rappel, car un départ de feu manqué nous semble plus grave qu'une alerte de trop. C'est une hypothèse de travail : une autre cible donnerait un autre compromis.
+
+\emph{Petits foyers.} Nous appelons petit foyer une boîte d'aire inférieure à $32 \times 32$ pixels, une fois l'image ramenée à 640 pixels sur son plus grand côté. Ce seuil reprend celui des petits objets de COCO~\cite{lin2014coco,cocoeval}, appliqué ici à l'aire des boîtes. Nous rapportons le rappel des petits foyers et celui des autres boîtes, par classe.
+
+\emph{Typologie des fausses détections.} Nous étudions le modèle retenu sur l'ensemble de test officiel, au seuil calibré. Une fausse détection est une détection qui ne touche aucune boîte annotée (IoU nul avec toutes les boîtes, feu ou fumée). Il y en a 134 : 35 sur 33 images négatives et 99 sur des images avec feu ou fumée. Nous en tirons cent au hasard, sans remise (graine 0). Chacune est classée à la main, en une seule passe, selon ce que couvre sa boîte : nuages, brouillard, lumière, vapeur, feu ou fumée réels mais non annotés, ou autre. Il n'y a pas de second annotateur, donc pas de mesure d'accord.
+
+\emph{Latence.} La latence est mesurée de bout en bout avec la fonction de prédiction d'Ultralytics : prétraitement, réseau et suppression des non-maxima, en précision simple et aux réglages de prédiction par défaut. L'image est déjà en mémoire, le lot contient une image de 640 pixels. Après 50 passages d'échauffement, nous mesurons 500 passages et donnons la moyenne et l'écart-type ; la carte graphique est synchronisée à la fin de chaque passage. La mesure utilise les poids de la graine 0 de chaque modèle, sur une carte NVIDIA GeForce RTX 4050 Laptop et sur un processeur Intel Core i7-13650HX (8 fils de calcul PyTorch), dans un processus sans autre calcul en cours.
+
+\emph{Agrégation et choix du modèle.} Chaque mesure est donnée en moyenne et écart-type d'échantillon sur les trois graines. Le modèle retenu pour l'analyse des erreurs et la démonstration est choisi sur la validation seulement : meilleur mAP@0,5 moyen ; parmi les modèles à moins d'un écart-type de ce meilleur, le plus rapide sur carte graphique ; puis la graine au meilleur mAP@0,5 de validation. L'ensemble de test officiel n'entre jamais dans ce choix.

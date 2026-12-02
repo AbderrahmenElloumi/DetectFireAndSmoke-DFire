@@ -1,0 +1,18 @@
+\section{Conclusion et perspectives}
+\label{sec:conclusion}
+
+Cet article a évalué quatre détecteurs standard, YOLOv8 et YOLO11 en tailles nano et petite, comme systèmes d'alerte au feu et à la fumée sur D-Fire. Au-delà du mAP, nous avons mesuré ce qui compte pour une alerte : le rappel par image, le taux de fausses alertes sur les images négatives, le rappel des petits foyers et la latence, avec trois graines par modèle.
+
+Trois résultats se dégagent. D'abord, la taille petite gagne en précision sans coût de latence notable sur carte graphique, alors que YOLO11 n'apporte pas de gain constant sur YOLOv8 à taille égale : il mène sur la validation, YOLOv8 sur le test. Ensuite, la calibration du seuil d'alerte pour 90~\% de rappel par image déplace le compromis plus qu'elle ne l'améliore : le rappel monte, les fausses alertes aussi, et le seuil calibré varie d'une graine à l'autre. Enfin, les petits foyers restent l'échec principal : le modèle retenu en manque 699 sur 1~619. Plus de la moitié des fausses détections étudiées montrent en fait un feu ou une fumée non annotés.
+
+Ces résultats ont des limites. Le test officiel partage des quasi-doublons avec l'entraînement, ce qui rend les scores de test probablement optimistes. Les entraînements sont limités à 30 époques, les tailles n et s ont été entraînées sur deux cartes différentes, et la typologie repose sur un seul annotateur. Faute d'accès au texte intégral, nous n'avons pas comparé nos chiffres à ceux publiés pour D-Fire.
+
+Plusieurs pistes concrètes en découlent :
+\begin{itemize}
+\item mesurer les modèles sur les seules images de test sans quasi-doublon en entraînement, pour estimer la généralisation à des scènes nouvelles ;
+\item corriger les annotations manquantes trouvées par la typologie, puis remesurer le taux de fausses alertes ;
+\item améliorer le rappel des petits foyers par l'inférence sur tuiles ou par une résolution d'entrée plus grande ;
+\item réentraîner avec les exemples négatifs difficiles (lumière, nuages) relevés par la typologie ;
+\item ajouter un filtre temporel sur vidéo, qui ne déclenche l'alerte qu'après plusieurs images consécutives, et le tester sur un autre jeu de données ;
+\item comparer d'autres familles et tailles de détecteurs, comme la taille m et RT-DETR, sur un entraînement plus long.
+\end{itemize}

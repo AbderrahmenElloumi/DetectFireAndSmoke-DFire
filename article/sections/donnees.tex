@@ -1,0 +1,57 @@
+\section{Jeu de données}
+\label{sec:donnees}
+
+\subsection{D-Fire}
+
+Nous utilisons le jeu de données D-Fire~\cite{devenancio2022dfire}, téléchargé depuis son dépôt officiel~\cite{dfire2022depot}. Il contient 21~527 images annotées au format YOLO, avec deux classes : fumée et feu. Selon le dépôt, les images viennent de caméras de surveillance des auteurs, d'Internet et de jeux de données publics. Le \tablename~\ref{tab:dfire} donne la composition du jeu de données. Les 9~838 images sans feu ni fumée, appelées ici images négatives, peuvent contenir des scènes qui trompent un détecteur : nuages, brouillard, coucher de soleil, lumières. Elles servent à mesurer les fausses alertes.
+
+\begin{table}[t]
+\caption{Composition de D-Fire (dépôt officiel, recompté sur notre copie)}
+\label{tab:dfire}
+\centering
+\begin{tabular}{lr}
+\toprule
+Catégorie & Nombre \\
+\midrule
+Images avec feu seulement & 1~164 \\
+Images avec fumée seulement & 5~867 \\
+Images avec feu et fumée & 4~658 \\
+Images négatives (ni feu ni fumée) & 9~838 \\
+\midrule
+Total des images & 21~527 \\
+Boîtes de feu & 14~692 \\
+Boîtes de fumée & 11~865 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Les auteurs publient un découpage en deux parties : 17~221 images d'entraînement et 4~306 images de test, dont 2~005 images négatives. Nous appelons la seconde partie l'ensemble de test officiel. Nous ne la modifions jamais et ne l'utilisons ni pour l'entraînement ni pour un réglage. Elle garde nos résultats comparables à ceux de tout travail qui utilise le même découpage.
+
+Pour les entraînements faits sur la plateforme Kaggle, nous utilisons une copie publique de D-Fire signalée par le dépôt officiel. Ses effectifs sont identiques, et seules nos listes d'images décident du découpage.
+
+\subsection{Découpage entre entraînement et validation}
+
+D-Fire ne fournit pas d'ensemble de validation. Nous en tirons un de l'entraînement officiel, d'environ 10~\% des images. Le résultat est de 15~499 images d'entraînement et 1~722 images de validation (\tablename~\ref{tab:decoupage}). Les 12 exécutions utilisent ce même découpage. La validation sert à choisir les poids, le seuil d'alerte et le modèle retenu.
+
+Un tirage image par image créerait une fuite de données. L'entraînement officiel contient en effet 496~392 paires d'images presque identiques, souvent des trames voisines d'une même vidéo. Si l'une est en entraînement et l'autre en validation, le score de validation récompense la mémoire du réseau autant que sa capacité à généraliser~\cite{barz2020cifair}. Nous détectons ces paires par hachage perceptuel (pHash)~\cite{zauner2010phash}, avec la bibliothèque Python imagehash : l'image est convertie en niveaux de gris et réduite à $32 \times 32$ pixels, puis les $8 \times 8$ coefficients de plus basse fréquence de sa transformée en cosinus discrète sont comparés à leur médiane, ce qui donne une empreinte de 64 bits. Nous appelons quasi-doublons deux images dont les empreintes diffèrent d'au plus 8 bits sur 64. Les images reliées par une chaîne de quasi-doublons forment un groupe (composante connexe). Les groupes, y compris les images isolées, sont mélangés avec la graine 0, puis versés un à un dans la validation tant qu'ils tiennent dans les 1~722 places. Chaque groupe est donc placé en entier soit en entraînement, soit en validation.
+
+Le seuil de 8 bits vient de l'examen visuel de paires aux distances 0, 6, 8, 10 et 12 bits. Jusqu'à 8 bits, les paires sont presque toujours des trames quasi identiques de la même caméra, et le plus grand groupe compte 1~241 images. À 10 bits, la lumière ou le moment de la journée changent, et les groupes s'enchaînent jusqu'à 2~995 images. À 12 bits, des paires sans rapport apparaissent et un groupe atteint 7~679 images. Ce remplissage a un effet secondaire : les grands groupes entrent plus rarement dans la validation. Seules 32~\% des images de validation appartiennent à un groupe, contre 57~\% en entraînement.
+
+\begin{table}[t]
+\caption{Découpage utilisé (nombre d'images)}
+\label{tab:decoupage}
+\centering
+\begin{tabular}{lr}
+\toprule
+Partie & Images \\
+\midrule
+Entraînement & 15~499 \\
+Validation (tirée de l'entraînement officiel) & 1~722 \\
+Ensemble de test officiel & 4~306 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Quasi-doublons entre entraînement et test officiels}
+
+La même empreinte permet de mesurer les quasi-doublons du découpage officiel. Nous trouvons 254~817 paires de quasi-doublons entre l'entraînement officiel et l'ensemble de test officiel. Au total, 2~337 images de test sur 4~306, soit 54~\%, ont au moins un quasi-doublon en entraînement. Nous gardons pourtant le découpage officiel, pour que nos résultats restent comparables à ceux d'autres travaux. Les scores de test sont donc probablement optimistes pour des scènes que le réseau n'a jamais vues.

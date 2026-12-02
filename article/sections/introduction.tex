@@ -1,0 +1,18 @@
+\section{Introduction}
+\label{sec:introduction}
+
+La détection du feu et de la fumée dans les images et les vidéos est un sujet de recherche actif~\cite{gaur2020survey}. Une caméra couvre une zone large, et son image peut être analysée automatiquement pour donner l'alerte avant qu'un incendie ne s'étende. Gaur et al.~\cite{gaur2020survey} distinguent les méthodes fondées sur des caractéristiques conçues à la main, comme les règles de couleur~\cite{celik2009color}, et les méthodes d'apprentissage profond. Parmi ces dernières, les réseaux convolutifs ont d'abord servi à reconnaître le feu dans l'image entière~\cite{muhammad2018cnn}, puis à le localiser. Les détecteurs d'objets à une étape de la famille YOLO (\emph{You Only Look Once})~\cite{redmon2016yolo} traitent la vidéo en temps réel et localisent chaque instance par une boîte. Plusieurs travaux récents sur le feu et la fumée les utilisent~\cite{devenancio2022dfire,kaya2025,li2026firelight}.
+
+Pour un système d'alerte, un bon score moyen ne suffit pas. La question que traite cet article est la suivante : à quel point de fonctionnement un détecteur standard doit-il être réglé pour servir d'alerte, et quelles erreurs fait-il alors ? Elle se décompose en deux questions pratiques. D'abord, combien d'alertes le système déclenche-t-il sur des scènes sans feu mais trompeuses, comme des nuages, du brouillard, un coucher de soleil ou de la vapeur ? Ensuite, détecte-t-il les petits foyers, c'est-à-dire les départs de feu encore lointains ou naissants ?
+
+D'après les résumés que nous avons pu consulter, les travaux cités en section~\ref{sec:etat-art} rapportent des scores globaux, comme la précision moyenne (mAP) ; aucun ne décrit le choix du seuil d'alerte, le rappel des petits foyers ou la variation due à la graine d'entraînement. Un autre risque concerne les données. Un jeu de données construit à partir de vidéos contient des trames presque identiques. Si de telles trames se trouvent à la fois en entraînement et en test, la comparaison des modèles peut être faussée, comme cela a été observé sur CIFAR~\cite{barz2020cifair}.
+
+Ce travail étudie ces questions sur le jeu de données public D-Fire~\cite{devenancio2022dfire}. Il apporte quatre éléments :
+\begin{itemize}
+\item une comparaison de quatre détecteurs, YOLOv8 et YOLO11 en tailles nano et petite, chacun entraîné avec trois graines, avec moyenne et écart-type ;
+\item un découpage de validation sans fuite, qui garde les quasi-doublons du même côté, et une mesure des quasi-doublons présents entre l'entraînement et le test officiels de D-Fire ;
+\item une évaluation orientée alerte : seuil d'alerte calibré sur la validation pour un rappel cible, taux de fausses alertes sur les images sans feu ni fumée, rappel des petits foyers et latence sur carte graphique et sur processeur ;
+\item une typologie des fausses détections, classées à la main selon leur cause.
+\end{itemize}
+
+La section~\ref{sec:etat-art} présente l'état de l'art. La section~\ref{sec:donnees} décrit le jeu de données et le découpage. La section~\ref{sec:methodologie} détaille la méthode. La section~\ref{sec:resultats} présente et discute les résultats. La section~\ref{sec:conclusion} conclut et propose des pistes.

@@ -1,0 +1,115 @@
+\section{Résultats expérimentaux et discussion}
+\label{sec:resultats}
+
+Les résultats portent sur l'ensemble de test officiel de D-Fire (4~306 images, dont 2~005 images négatives), sauf mention contraire. Chaque valeur est la moyenne et l'écart-type d'échantillon sur les trois graines, selon le protocole de la section~\ref{sec:methodologie}. YOLOv8n avec les réglages par défaut sert de ligne de base. Les sous-sections~\ref{sec:res-precision} à~\ref{sec:res-typologie} présentent les mesures sans les interpréter ; l'interprétation vient ensuite.
+
+\subsection{Précision et latence}
+\label{sec:res-precision}
+
+Le \tablename~\ref{tab:comparaison} donne le mAP, le score F1 par classe au seuil 0,25 et la latence des quatre modèles. La \figurename~\ref{fig:precision-latence} place le mAP@0,5 de test en fonction de la latence sur carte graphique.
+
+\begin{table*}[t]
+\caption{Précision et latence des quatre modèles. mAP calculé par Ultralytics ; F1 sur l'ensemble de test officiel au seuil de confiance 0,25 ; latence de bout en bout par image (lot de 1, 640 pixels), graine 0, moyenne et écart-type sur 500 passages. Autres colonnes : moyenne et écart-type sur 3 graines.}
+\label{tab:comparaison}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccccc}
+\toprule
+ & mAP@0,5 & mAP@0,5 & mAP@0,5:0,95 & F1 fumée & F1 feu & Latence & Latence \\
+Modèle & (val.) & (test) & (test) & (test) & (test) & GPU (ms) & CPU (ms) \\
+\midrule
+YOLOv8n (ligne de base) & 0,692 $\pm$ 0,006 & 0,747 $\pm$ 0,006 & 0,426 $\pm$ 0,003 & 0,750 $\pm$ 0,005 & 0,646 $\pm$ 0,003 & 7,0 $\pm$ 1,6 & 25,0 $\pm$ 2,5 \\
+YOLOv8s & 0,704 $\pm$ 0,007 & 0,763 $\pm$ 0,001 & 0,438 $\pm$ 0,001 & 0,771 $\pm$ 0,001 & 0,663 $\pm$ 0,006 & 7,0 $\pm$ 1,5 & 59,0 $\pm$ 4,2 \\
+YOLO11n & 0,697 $\pm$ 0,009 & 0,737 $\pm$ 0,006 & 0,419 $\pm$ 0,004 & 0,748 $\pm$ 0,008 & 0,638 $\pm$ 0,009 & 8,1 $\pm$ 1,1 & 24,6 $\pm$ 2,8 \\
+YOLO11s & 0,719 $\pm$ 0,002 & 0,760 $\pm$ 0,002 & 0,436 $\pm$ 0,001 & 0,765 $\pm$ 0,003 & 0,660 $\pm$ 0,003 & 8,6 $\pm$ 2,2 & 56,7 $\pm$ 4,6 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Sur la validation, YOLO11s a le meilleur mAP@0,5 (0,719 $\pm$ 0,002) ; aucun autre modèle n'est à moins d'un écart-type de cette valeur. Sur le test, YOLOv8s (0,763 $\pm$ 0,001) et YOLO11s (0,760 $\pm$ 0,002) devancent YOLOv8n (0,747 $\pm$ 0,006) et YOLO11n (0,737 $\pm$ 0,006). Pour les quatre modèles, le mAP@0,5 de test dépasse celui de validation. La fumée obtient un meilleur score que le feu : pour YOLO11s, le mAP@0,5 de test vaut 0,811 $\pm$ 0,003 pour la fumée et 0,708 $\pm$ 0,001 pour le feu. L'écart-type entre graines du mAP@0,5 toutes classes confondues ne dépasse pas 0,009.
+
+Sur la carte graphique, les quatre latences moyennes vont de 7,0 à 8,6~ms, et leurs écarts-types se recouvrent. Sur le processeur, les modèles n prennent environ 25~ms par image, les modèles s environ 57 à 59~ms.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{precision_latence}
+\caption{mAP@0,5 sur l'ensemble de test officiel (axe vertical) en fonction de la latence par image sur carte graphique (axe horizontal, en millisecondes), NVIDIA GeForce RTX 4050 Laptop. Bleu : YOLOv8 ; orange : YOLO11. Barres verticales : écart-type sur les 3 graines ; barres horizontales : écart-type sur 500 passages. Les modèles s sont plus précis que les modèles n pour une latence proche.}
+\label{fig:precision-latence}
+\end{figure}
+
+\subsection{Seuil d'alerte et fausses alertes}
+\label{sec:res-alerte}
+
+Le \tablename~\ref{tab:alerte} compare le seuil par défaut, 0,25, et le seuil calibré sur la validation pour un rappel par image de 90~\%. Au seuil 0,25, le rappel par image de validation va de 0,866 à 0,894 selon le modèle, sous la cible. Le seuil calibré est donc plus bas que 0,25 en moyenne pour les quatre modèles : de 0,138 $\pm$ 0,037 pour YOLOv8s à 0,237 $\pm$ 0,026 pour YOLO11s.
+
+\begin{table*}[t]
+\caption{Rappel par image, taux de fausses alertes (part des 2~005 images négatives qui déclenchent l'alerte) et rappel des boîtes selon leur taille, sur l'ensemble de test officiel, au seuil 0,25 et au seuil calibré sur la validation pour un rappel par image de 90~\%. Moyenne et écart-type sur 3 graines.}
+\label{tab:alerte}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccccc}
+\toprule
+ & Seuil & \multicolumn{2}{c}{Rappel par image} & \multicolumn{2}{c}{Taux de fausses alertes} & \multicolumn{2}{c}{Rappel au seuil calibré} \\
+Modèle & calibré & seuil 0,25 & seuil calibré & seuil 0,25 & seuil calibré & petits foyers & autres boîtes \\
+\midrule
+YOLOv8n (ligne de base) & 0,161 $\pm$ 0,046 & 0,928 $\pm$ 0,006 & 0,952 $\pm$ 0,011 & 0,025 $\pm$ 0,001 & 0,043 $\pm$ 0,009 & 0,638 $\pm$ 0,054 & 0,822 $\pm$ 0,026 \\
+YOLOv8s & 0,138 $\pm$ 0,037 & 0,935 $\pm$ 0,004 & 0,960 $\pm$ 0,005 & 0,018 $\pm$ 0,003 & 0,034 $\pm$ 0,004 & 0,697 $\pm$ 0,030 & 0,844 $\pm$ 0,019 \\
+YOLO11n & 0,186 $\pm$ 0,037 & 0,919 $\pm$ 0,009 & 0,945 $\pm$ 0,006 & 0,021 $\pm$ 0,002 & 0,035 $\pm$ 0,015 & 0,588 $\pm$ 0,026 & 0,796 $\pm$ 0,016 \\
+YOLO11s & 0,237 $\pm$ 0,026 & 0,929 $\pm$ 0,005 & 0,931 $\pm$ 0,009 & 0,017 $\pm$ 0,002 & 0,018 $\pm$ 0,002 & 0,585 $\pm$ 0,015 & 0,779 $\pm$ 0,020 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Sur le test, le seuil calibré augmente le rappel par image et le taux de fausses alertes de YOLOv8n, YOLOv8s et YOLO11n. Pour la ligne de base, le rappel par image passe de 0,928 $\pm$ 0,006 à 0,952 $\pm$ 0,011, et le taux de fausses alertes de 0,025 $\pm$ 0,001 à 0,043 $\pm$ 0,009. Pour YOLO11s, les deux mesures restent presque inchangées : rappel par image de 0,929 $\pm$ 0,005 puis 0,931 $\pm$ 0,009, taux de fausses alertes de 0,017 $\pm$ 0,002 puis 0,018 $\pm$ 0,002. Au seuil calibré, le rappel par image de test dépasse la cible de 90~\% pour les quatre modèles. L'écart-type entre graines du seuil calibré va de 0,026 à 0,046.
+
+Le modèle retenu sur la validation est YOLO11s, graine 0, avec un seuil calibré de 0,2625. Sur le test, il atteint un mAP@0,5 de 0,761, un rappel par image de 0,927 et un taux de fausses alertes de 0,016 : 33 images négatives sur 2~005 déclenchent l'alerte.
+
+\subsection{Petits foyers}
+\label{sec:res-petits}
+
+Au seuil calibré, tous les modèles retrouvent moins de petits foyers que d'autres boîtes (\tablename~\ref{tab:alerte}). Le rappel des petits foyers va de 0,585 $\pm$ 0,015 (YOLO11s) à 0,697 $\pm$ 0,030 (YOLOv8s) ; celui des autres boîtes, de 0,779 $\pm$ 0,020 à 0,844 $\pm$ 0,019. L'écart existe pour les deux classes. Pour YOLO11s, le rappel des petits foyers vaut 0,600 $\pm$ 0,032 en fumée et 0,582 $\pm$ 0,022 en feu. Le modèle retenu manque 699 des 1~619 petits foyers du test. La \figurename~\ref{fig:petits-foyers} en montre six exemples.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{petits_foyers_manques}
+\caption{Six petits foyers manqués par le modèle retenu (YOLO11s, graine 0) sur l'ensemble de test officiel, au seuil calibré (0,2625) : trois de fumée (en haut) et trois de feu (en bas). Chaque vignette agrandit la zone autour de la boîte annotée, encadrée en rouge ; le titre donne sa classe. Exemples pris à intervalles réguliers parmi les 699 petits foyers manqués.}
+\label{fig:petits-foyers}
+\end{figure}
+
+\subsection{Typologie des fausses détections}
+\label{sec:res-typologie}
+
+Le modèle retenu produit 134 fausses détections au seuil calibré. La \figurename~\ref{fig:typologie} donne la cause des 100 détections tirées au hasard, avec deux exemples par cause. Sur ces 100 détections, 57 couvrent un vrai feu ou une vraie fumée que les annotations de D-Fire n'encadrent pas. Viennent ensuite la lumière (19), les nuages (11), les autres causes (6), la vapeur (4) et le brouillard (3). 26 des 100 détections sont sur des images négatives ; 5 d'entre elles couvrent un feu ou une fumée non annotés.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{typologie_fausses_alertes}
+\caption{Causes de 100 fausses détections du modèle retenu (YOLO11s, graine 0) sur l'ensemble de test officiel, au seuil calibré (0,2625), classées à la main. Une fausse détection ne recouvre aucune boîte annotée ; les 100 sont tirées au hasard parmi 134. Une colonne par cause, avec son nombre de cas dans le titre ; deux exemples par cause, la détection encadrée en rouge. « Non annoté » : vrai feu ou vraie fumée sans boîte dans D-Fire.}
+\label{fig:typologie}
+\end{figure*}
+
+\subsection{Comparaison avec les travaux existants}
+
+L'article de D-Fire~\cite{devenancio2022dfire} étudie YOLOv4 et Tiny YOLOv4. Nous n'avons pu en lire que le résumé, et non le texte intégral. Nous ne reprenons donc aucun de ses chiffres, et la comparaison chiffrée directe reste à faire. Une différence de protocole est déjà certaine : la génération des détecteurs. Les autres, comme le nombre d'époques, restent inconnues.
+
+La comparaison avec FireLight-YOLO~\cite{li2026firelight} et Kaya et al.~\cite{kaya2025} est seulement qualitative, car ces travaux utilisent leurs propres jeux de données. FireLight-YOLO rapporte un mAP@0,5 de 0,491 avec environ 2,26 millions de paramètres, sur un jeu de forêt construit par ses auteurs. Ce chiffre ne se compare pas à nos mAP sur D-Fire. Nous notons seulement que YOLO11n, sans modification, a une taille proche (2,6 millions de paramètres). Kaya et al. trouvent YOLO11x plus précis que leurs variantes de YOLOv8s, mais plus coûteux. Dans nos tailles n et s, YOLO11 ne dépasse pas YOLOv8 sur le test. Les deux constats ne se contredisent pas : les tailles, les données et les protocoles diffèrent.
+
+\subsection{Discussion}
+
+\emph{Taille et génération du modèle.} Le passage de la taille n à la taille s gagne en mAP pour les deux générations. Sur la carte graphique, il ne coûte presque rien en latence. Une explication possible, que nous n'avons pas mesurée : avec un lot d'une image, ces petits réseaux n'occupent pas toute la carte, et le prétraitement pèse dans la mesure de bout en bout. Sur le processeur, en revanche, la taille s multiplie la latence par plus de deux. Pour un système sur carte graphique, la taille s est donc le meilleur choix parmi nos modèles ; sur un processeur seul, la taille n reste une option. Le passage de YOLOv8 à YOLO11 n'apporte pas de gain constant à taille égale. Sur la validation, YOLO11 mène aux deux tailles : 0,719 contre 0,704 en taille s, 0,697 contre 0,692 en taille n. Sur le test, YOLOv8 mène aux deux tailles : 0,763 contre 0,760 en taille s, 0,747 contre 0,737 en taille n. Le sens de l'écart dépend donc de l'ensemble mesuré.
+
+\emph{Le seuil d'alerte.} La calibration ne réduit pas les fausses alertes. Elle fixe un point de fonctionnement choisi sur la validation. Pour atteindre 90~\% de rappel par image, les quatre modèles baissent en moyenne leur seuil sous 0,25. YOLOv8n, YOLOv8s et YOLO11n paient ce rappel en fausses alertes. YOLO11s, dont le rappel de validation était déjà proche de la cible (0,894), change peu ; pour le modèle retenu, sa graine 0, le seuil calibré (0,2625) est même au-dessus de 0,25. Entre graines, l'écart-type du seuil calibré (0,026 à 0,046) dépasse celui du mAP@0,5 (au plus 0,009). Nous en concluons qu'un seuil d'alerte doit être calibré pour chaque réseau entraîné, et non repris d'une autre graine. Enfin, le rappel par image de test dépasse la cible, ce qui suggère que le test est plus facile que la validation (voir les menaces à la validité).
+
+\emph{Petits foyers.} Les petits foyers restent l'échec principal : le modèle retenu en manque 699 sur 1~619. Les exemples de la \figurename~\ref{fig:petits-foyers} montrent des cas limites : quelques points lumineux la nuit, un panache pâle sur une colline, une fumée lointaine sur un ciel clair. Une fois l'image ramenée à 640 pixels, leur boîte couvre moins de $32 \times 32$ pixels. Ce sont pourtant les premiers signes d'un départ de feu, le cas que vise une détection précoce. Baisser le seuil aide en partie : YOLOv8s, au seuil calibré le plus bas, obtient aussi le meilleur rappel des petits foyers.
+
+\emph{Fausses détections.} Plus de la moitié des fausses détections étudiées ne sont pas des erreurs du modèle, mais des oublis d'annotation. Parmi les vraies confusions, la lumière et les nuages dominent. Le taux de fausses alertes mesuré est en outre un peu surestimé : dans l'échantillon, 5 des 26 détections sur des images négatives couvrent un feu ou une fumée non annotés.
+
+\subsection{Limites et menaces à la validité}
+
+\emph{Quasi-doublons.} 54~\% des images de test ont un quasi-doublon en entraînement (section~\ref{sec:donnees}). Le mAP de test, plus haut que celui de validation pour les quatre modèles, en est probablement la trace. À l'inverse, seules 32~\% des images de validation appartiennent à un groupe de quasi-doublons, contre 57~\% en entraînement : la validation contient plus de scènes uniques, ce qui peut la rendre plus difficile. Nos scores de test sont donc probablement optimistes pour des scènes nouvelles.
+
+\emph{Annotations.} Les annotations de D-Fire oublient de vrais feux et de vraies fumées, et quelques images négatives en contiennent. Ces oublis comptent comme fausses détections et gonflent le taux de fausses alertes. Quatre boîtes de test de surface nulle ne peuvent être retrouvées et comptent comme petits foyers manqués, sur 1~619 petits foyers. La typologie est faite par une seule personne, sans mesure d'accord.
+
+\emph{Protocole.} Chaque exécution dure 30 époques ; un entraînement plus long pourrait changer le classement des modèles. Trois graines donnent une estimation grossière de l'écart-type. Les modèles n et s ont été entraînés sur deux cartes graphiques différentes ; un écart entre tailles peut donc venir en partie du matériel. La latence est mesurée sur une seule machine, avec les poids de la graine 0. La cible de rappel de 90~\% est une hypothèse de travail. Enfin, plusieurs expériences ont été reportées faute de temps : la taille m, un détecteur à base de transformeur (RT-DETR), un réentraînement sur les exemples négatifs difficiles, le découpage des images en tuiles pour les petits foyers, un test sur un autre jeu de données et un filtre temporel des alertes sur vidéo.

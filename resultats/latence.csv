@@ -1,0 +1,9 @@
+modele,poids,image,appareil,nom_appareil,fils_cpu,echauffement,passages,moyenne_ms,ecart_type_ms,python,torch,ultralytics
+yolov8n,runs/yolov8n_graine0/entrainement/weights/best.pt,AoF06978.jpg,cuda:0,NVIDIA GeForce RTX 4050 Laptop GPU,14,50,500,6.975220599975728,1.5845444565560889,3.12.16,2.14.1+cu126,8.4.220
+yolov8n,runs/yolov8n_graine0/entrainement/weights/best.pt,AoF06978.jpg,cpu,"Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",8,50,500,25.045165199997427,2.493974435982968,3.12.16,2.14.1+cu126,8.4.220
+yolov8s,runs/yolov8s_graine0/entrainement/weights/best.pt,AoF06978.jpg,cuda:0,NVIDIA GeForce RTX 4050 Laptop GPU,8,50,500,6.9839626000284625,1.4503218680377787,3.12.16,2.14.1+cu126,8.4.220
+yolov8s,runs/yolov8s_graine0/entrainement/weights/best.pt,AoF06978.jpg,cpu,"Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",8,50,500,58.955837600027735,4.199747002729876,3.12.16,2.14.1+cu126,8.4.220
+yolo11n,runs/yolo11n_graine0/entrainement/weights/best.pt,AoF06978.jpg,cuda:0,NVIDIA GeForce RTX 4050 Laptop GPU,8,50,500,8.096073600034288,1.08669795348062,3.12.16,2.14.1+cu126,8.4.220
+yolo11n,runs/yolo11n_graine0/entrainement/weights/best.pt,AoF06978.jpg,cpu,"Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",8,50,500,24.555341600003885,2.7970720188695415,3.12.16,2.14.1+cu126,8.4.220
+yolo11s,runs/yolo11s_graine0/entrainement/weights/best.pt,AoF06978.jpg,cuda:0,NVIDIA GeForce RTX 4050 Laptop GPU,8,50,500,8.621841599982872,2.1634184538935064,3.12.16,2.14.1+cu126,8.4.220
+yolo11s,runs/yolo11s_graine0/entrainement/weights/best.pt,AoF06978.jpg,cpu,"Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",8,50,500,56.666295199982414,4.59893221692635,3.12.16,2.14.1+cu126,8.4.220

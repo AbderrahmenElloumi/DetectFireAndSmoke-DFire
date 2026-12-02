@@ -1,0 +1,9 @@
+{
+ "modele": "yolo11s",
+ "graine": 0,
+ "seuil_calibre": 0.2625,
+ "rappel_cible": 0.9,
+ "regle": "meilleur mAP@0,5 moyen de validation ; à moins d'un écart-type du meilleur, le plus rapide sur GPU ; graine au meilleur mAP@0,5 de validation",
+ "fichier_poids": "yolo11s_graine0.pt",
+ "sha256": "7e25418e85246a5736283ea6d217a036ec4e2592fffcb2a8f63ee4d0a0e4671d"
+}
